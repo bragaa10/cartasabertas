@@ -46,69 +46,7 @@ interface Foto {
   legenda: string | null;
 }
 
-// Mock data to ensure beautiful display even if DB is not set up yet
-const mockCartas: Carta[] = [
-  {
-    id: "mock-1",
-    titulo: "O dia em que te conheci",
-    corpo: "Parecia um dia qualquer, até o momento em que teus olhos cruzaram com os meus. Naquele instante, o mundo à minha volta silenciou, e percebi que nada mais seria igual. Escrevo isto para que nunca te esqueças do impacto que tiveste em mim desde o primeiro segundo.",
-    slug: "o-dia-em-que-te-conheci",
-    foto_capa_url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&q=80&w=800",
-    created_at: "2026-06-10T12:00:00.000Z",
-    published_at: "2026-06-10T12:00:00.000Z",
-  },
-  {
-    id: "mock-2",
-    titulo: "Promessas para o futuro",
-    corpo: "Prometo segurar a tua mão quando o mundo parecer caótico, celebrar cada uma das tuas vitórias como se fossem minhas, e amar-te um pouco mais a cada amanhecer. Este é apenas o início do nosso livro, e mal posso esperar pelas próximas páginas.",
-    slug: "promessas-para-o-futuro",
-    foto_capa_url: null,
-    created_at: "2026-06-10T12:00:00.000Z",
-    published_at: "2026-06-10T12:00:00.000Z",
-  },
-  {
-    id: "mock-3",
-    titulo: "As pequenas coisas que amo em ti",
-    corpo: "A forma como franzes o nariz quando te ris, o som da tua voz logo pela manhã, o carinho espontâneo no meio do dia... São estes pequenos detalhes invisíveis para o mundo que tornam a minha vida extraordinária ao teu lado.",
-    slug: "as-pequenas-coisas-que-amo-em-ti",
-    foto_capa_url: "https://images.unsplash.com/photo-1494972308805-463bc619b34e?auto=format&fit=crop&q=80&w=800",
-    created_at: "2026-06-10T12:00:00.000Z",
-    published_at: "2026-06-10T12:00:00.000Z",
-  },
-];
 
-const mockFotos: Foto[] = [
-  {
-    id: "mock-photo-1",
-    url: "https://images.unsplash.com/photo-1464746133101-a2c3f88e0dd9?auto=format&fit=crop&q=80&w=800",
-    legenda: "A caminhar juntos, lado a lado.",
-  },
-  {
-    id: "mock-photo-2",
-    url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&q=80&w=800",
-    legenda: "O teu sorriso é o meu lugar favorito no world.",
-  },
-  {
-    id: "mock-photo-3",
-    url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&q=80&w=800",
-    legenda: "A cumplicidade que nos une.",
-  },
-  {
-    id: "mock-photo-4",
-    url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=800",
-    legenda: "O brilho nos teus olhos quando estás feliz.",
-  },
-  {
-    id: "mock-photo-5",
-    url: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=800",
-    legenda: "Momentos doces e inesquecíveis.",
-  },
-  {
-    id: "mock-photo-6",
-    url: "https://images.unsplash.com/photo-1501901609772-df09176e63d2?auto=format&fit=crop&q=80&w=800",
-    legenda: "Sob o pôr do sol, eternizados.",
-  },
-];
 
 export default function Home() {
   const [cartas, setCartas] = useState<Carta[]>([]);
@@ -134,15 +72,9 @@ export default function Home() {
           .order("published_at", { ascending: false });
 
         if (error) throw error;
-
-        if (data && data.length > 0) {
-          setCartas(data);
-        } else {
-          setCartas(mockCartas);
-        }
+        setCartas(data || []);
       } catch (err) {
         console.error("Error fetching letters:", err);
-        setCartas(mockCartas);
       } finally {
         setLoadingCartas(false);
       }
@@ -156,15 +88,9 @@ export default function Home() {
           .order("created_at", { ascending: false });
 
         if (error) throw error;
-
-        if (data && data.length > 0) {
-          setFotos(data);
-        } else {
-          setFotos(mockFotos);
-        }
+        setFotos(data || []);
       } catch (err) {
         console.error("Error fetching gallery:", err);
-        setFotos(mockFotos);
       } finally {
         setLoadingFotos(false);
       }
@@ -177,10 +103,7 @@ export default function Home() {
           .order("data", { ascending: true });
 
         if (error) throw error;
-
-        if (data && data.length > 0) {
-          setMarcos(data);
-        }
+        setMarcos(data || []);
       } catch (err) {
         console.error("Error fetching milestones:", err);
       }

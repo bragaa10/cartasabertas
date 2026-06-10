@@ -18,57 +18,13 @@ interface TimelineProps {
   marcos?: Marco[];
 }
 
-// ─── Default milestones ────────────────────────────────────────────────────────
-const defaultMarcos: Marco[] = [
-  {
-    id: "1",
-    titulo: "O primeiro olhar",
-    descricao: "Os nossos olhos cruzaram-se e o mundo parou.",
-    data: "2024-01-15",
-    emoji: "✨",
-  },
-  {
-    id: "2",
-    titulo: "O primeiro encontro",
-    descricao: "Nervosismo, borboletas, e a certeza de que eras especial.",
-    data: "2024-02-14",
-    emoji: "🌹",
-  },
-  {
-    id: "3",
-    titulo: "O primeiro beijo",
-    descricao: "O momento em que tudo fez sentido.",
-    data: "2024-03-20",
-    emoji: "💋",
-  },
-  {
-    id: "4",
-    titulo: "Disse-te que te amava",
-    descricao: "Três palavras que mudaram tudo.",
-    data: "2024-05-10",
-    emoji: "💕",
-  },
-  {
-    id: "5",
-    titulo: "A primeira viagem juntos",
-    descricao: "Descobrir o mundo contigo ao meu lado.",
-    data: "2024-07-01",
-    emoji: "✈️",
-  },
-  {
-    id: "6",
-    titulo: "Hoje",
-    descricao: "E continuamos a escrever a nossa história, dia após dia.",
-    data: "2025-06-10",
-    emoji: "📖",
-  },
-];
-
 import { formatDateLong } from "@/lib/date";
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 export default function Timeline({ marcos }: TimelineProps) {
-  const items = marcos && marcos.length > 0 ? marcos : defaultMarcos;
+  const items = marcos || [];
+
+  if (items.length === 0) return null;
 
   return (
     <section className="w-full py-20 md:py-28 bg-brand-creme/50">

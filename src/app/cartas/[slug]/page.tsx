@@ -21,36 +21,7 @@ interface Carta {
   published_at: string | null;
 }
 
-// Mock data as fallback
-const mockLetters: Record<string, Carta> = {
-  "o-dia-em-que-te-conheci": {
-    id: "mock-1",
-    titulo: "O dia em que te conheci",
-    corpo: "Parecia um dia qualquer, até o momento em que teus olhos cruzaram com os meus. Naquele instante, o mundo à minha volta silenciou, e percebi que nada mais seria igual.\n\nEscrevo isto para que nunca te esqueças do impacto que tiveste em mim desde o primeiro segundo.\n\nLembro-me do teu riso, do tom de azul/verde que vestias, da leveza da tua conversa. Nesse mesmo dia, voltei para casa com a certeza absoluta de que a minha vida acabava de mudar. Obrigado por teres entrado no meu caminho.",
-    slug: "o-dia-em-que-te-conheci",
-    foto_capa_url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&q=80&w=800",
-    created_at: "2026-06-10T12:00:00.000Z",
-    published_at: "2026-06-10T12:00:00.000Z",
-  },
-  "promessas-para-o-futuro": {
-    id: "mock-2",
-    titulo: "Promessas para o futuro",
-    corpo: "Prometo segurar a tua mão quando o mundo parecer caótico, celebrar cada uma das tuas vitórias como se fossem minhas, e amar-te um pouco mais a cada amanhecer.\n\nEste é apenas o início do nosso livro, e mal posso escolher as próximas páginas.\n\nPrometo também paciência nos dias cinzentos, abraços longos sem motivo, e estar sempre lá para te recordar do quão incrível tu és. O meu porto seguro és tu.",
-    slug: "promessas-para-o-futuro",
-    foto_capa_url: null,
-    created_at: "2026-06-10T12:00:00.000Z",
-    published_at: "2026-06-10T12:00:00.000Z",
-  },
-  "as-pequenas-coisas-que-amo-em-ti": {
-    id: "mock-3",
-    titulo: "As pequenas coisas que amo em ti",
-    corpo: "A forma como franzes o nariz quando te ris, o som da tua vai logo pela manhã, o carinho espontâneo no meio do dia...\n\nSão estes pequenos detalhes invisíveis para o mundo que tornam a minha vida extraordinária ao teu lado.\n\nAmo a maneira como cuidas de nós, o teu entusiasmo ao contar uma história, e até o teu silêncio aconchegante. Tu és feita de pequenos milagres.",
-    slug: "as-pequenas-coisas-que-amo-em-ti",
-    foto_capa_url: "https://images.unsplash.com/photo-1494972308805-463bc619b34e?auto=format&fit=crop&q=80&w=800",
-    created_at: "2026-06-10T12:00:00.000Z",
-    published_at: "2026-06-10T12:00:00.000Z",
-  },
-};
+
 
 export default function CartaDetalhe() {
   const params = useParams();
@@ -84,18 +55,9 @@ export default function CartaDetalhe() {
 
         if (data) {
           setCarta(data);
-        } else {
-          // If no data, try fallback to mock
-          const mock = mockLetters[params.slug as string];
-          if (mock) setCarta(mock);
         }
       } catch (err) {
         console.error("Error loading letter:", err);
-        // Fallback to mock data if it matches key
-        const mock = mockLetters[params.slug as string];
-        if (mock) {
-          setCarta(mock);
-        }
       } finally {
         setLoading(false);
       }

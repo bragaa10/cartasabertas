@@ -15,18 +15,6 @@ interface ConstellationProps {
   memorias?: Memoria[];
 }
 
-// ─── Default memories with pre-defined constellation positions ─────────────────
-const defaultMemorias: Memoria[] = [
-  { id: "1", titulo: "Primeiro olhar", data: "2024-01-15", x: 15, y: 25 },
-  { id: "2", titulo: "Primeiro beijo", data: "2024-03-20", x: 30, y: 55 },
-  { id: "3", titulo: "Primeira dança", data: "2024-04-10", x: 22, y: 78 },
-  { id: "4", titulo: "Primeira viagem", data: "2024-07-01", x: 48, y: 35 },
-  { id: "5", titulo: "Disse amo-te", data: "2024-05-10", x: 55, y: 65 },
-  { id: "6", titulo: "Primeiro Natal juntos", data: "2024-12-25", x: 72, y: 22 },
-  { id: "7", titulo: "Primeiro verão", data: "2025-06-21", x: 78, y: 55 },
-  { id: "8", titulo: "Hoje", data: "2025-06-10", x: 88, y: 40 },
-];
-
 import { formatDateLong } from "@/lib/date";
 
 // Deterministic pseudo-random seeded by index
@@ -48,11 +36,11 @@ function generateBgStars(count: number): BgStar[] {
   const stars: BgStar[] = [];
   for (let i = 0; i < count; i++) {
     stars.push({
-      xPct: seededRandom(i * 3 + 1) * 100,
-      yPct: seededRandom(i * 3 + 2) * 100,
-      radius: 0.4 + seededRandom(i * 3 + 3) * 1.2,
-      phase: seededRandom(i * 7) * Math.PI * 2,
-      speed: 0.3 + seededRandom(i * 11) * 1.2,
+      xPct: seededRandom(i * 12 + 10) * 100,
+      yPct: seededRandom(i * 7 + 23) * 100,
+      radius: 0.3 + seededRandom(i * 3 + 55) * 1.0, // 0.3–1.3px
+      phase: seededRandom(i * 9 + 42) * Math.PI * 2,
+      speed: 0.01 + seededRandom(i * 4 + 77) * 0.02,
     });
   }
   return stars;
@@ -68,7 +56,7 @@ interface ResolvedStar {
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 export default function Constellation({ memorias }: ConstellationProps) {
-  const items = memorias && memorias.length > 0 ? memorias : defaultMemorias;
+  const items = memorias || [];
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -304,6 +292,8 @@ export default function Constellation({ memorias }: ConstellationProps) {
   // ── Render ─────────────────────────────────────────────────────────────────
   const hoveredMemoria =
     hoveredIdx !== null ? items[hoveredIdx] : null;
+
+  if (items.length === 0) return null;
 
   return (
     <section className="w-full py-20 md:py-28 bg-brand-creme/50">

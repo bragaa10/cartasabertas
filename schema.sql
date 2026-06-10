@@ -147,37 +147,6 @@ ON storage.objects FOR DELETE
 TO authenticated 
 USING (bucket_id = 'imagens');
 
--- ----------------------------------------------------------------------------
--- 5. DADOS DE EXEMPLO (SEED)
--- ----------------------------------------------------------------------------
-
--- Inserir cartas de teste
-INSERT INTO public.cartas (titulo, corpo, slug, status, foto_capa_url, published_at)
-VALUES 
-('O início de tudo', 'Este é o primeiro registo no nosso diário digital. Lembro-me exatamente do dia em que começámos a falar...', 'o-inicio-de-tudo', 'publicada', 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&q=80&w=800', now()),
-('Promessa de amor', 'Prometo estar sempre aqui para te apoiar em cada etapa da tua vida. És o meu porto seguro...', 'promessa-de-amor', 'publicada', null, now())
-ON CONFLICT (slug) DO NOTHING;
-
--- Inserir fotos de teste (uma no carousel, outra na galeria)
-INSERT INTO public.fotos (url, storage_path, legenda, tipo, ordem)
-VALUES 
-('https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&q=80&w=800', 'carousel/seed-carousel.jpg', 'O melhor abraço do mundo ❤️', 'carousel', 1),
-('https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&q=80&w=800', 'galeria/seed-galeria.jpg', 'As nossas viagens preferidas.', 'galeria', 0);
-
--- Inserir marcos de exemplo na timeline
-INSERT INTO public.marcos (titulo, descricao, data, emoji, ordem)
-VALUES
-('O primeiro olhar', 'Os nossos olhos cruzaram-se e o mundo parou.', '2024-01-15', '✨', 1),
-('O primeiro encontro', 'Nervosismo, borboletas, e a certeza de que eras especial.', '2024-02-14', '🌹', 2),
-('O primeiro beijo', 'O momento em que tudo fez sentido.', '2024-03-10', '💋', 3),
-('Disse-te que te amava', 'Três palavras que mudaram tudo.', '2024-06-10', '💕', 4),
-('A primeira viagem juntos', 'Descobrir o mundo contigo ao meu lado.', '2024-08-01', '✈️', 5);
-
-INSERT INTO public.datas_especiais (nome, data, emoji, recorrente)
-VALUES
-('Aniversário de Namoro', '2024-06-10', '💍', true),
-('Aniversário da Clara', '2025-01-15', '🎂', true),
-('Dia dos Namorados', '2025-02-14', '💝', true);
 
 -- Tabela de músicas (rádio digital)
 CREATE TABLE IF NOT EXISTS public.musicas (
