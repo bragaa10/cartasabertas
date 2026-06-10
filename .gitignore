@@ -34,3 +34,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Large files and local assets
+NetEyeAI/
+NetEyeAI.rar
+Download.mp4
+IMAGENS/
+
