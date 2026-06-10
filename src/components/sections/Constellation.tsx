@@ -27,19 +27,7 @@ const defaultMemorias: Memoria[] = [
   { id: "8", titulo: "Hoje", data: "2025-06-10", x: 88, y: 40 },
 ];
 
-// ─── Helpers ───────────────────────────────────────────────────────────────────
-function formatDate(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString("pt-PT", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  } catch {
-    return iso;
-  }
-}
+import { formatDateLong } from "@/lib/date";
 
 // Deterministic pseudo-random seeded by index
 function seededRandom(seed: number): number {
@@ -359,7 +347,7 @@ export default function Constellation({ memorias }: ConstellationProps) {
                   {hoveredMemoria.titulo}
                 </p>
                 <p className="font-mono text-[10px] text-brand-rose/70 mt-1 tracking-wide">
-                  {formatDate(hoveredMemoria.data)}
+                  {formatDateLong(hoveredMemoria.data)}
                 </p>
               </div>
               {/* Tooltip arrow */}

@@ -121,7 +121,10 @@ WITH CHECK (true);
 -- 4. POLÍTICAS PARA O STORAGE (BUCKET "imagens")
 -- ----------------------------------------------------------------------------
 
--- Nota: Certifique-se de criar o bucket público chamado "imagens" primeiro no painel.
+-- Criar o bucket público "imagens" se não existir
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('imagens', 'imagens', true)
+ON CONFLICT (id) DO NOTHING;
 
 -- Permitir leitura pública de arquivos do bucket 'imagens'
 DROP POLICY IF EXISTS "Leitura pública do storage" ON storage.objects;
@@ -200,4 +203,35 @@ ON public.musicas FOR ALL
 TO authenticated 
 USING (true) 
 WITH CHECK (true);
+
+-- ----------------------------------------------------------------------------
+-- 6. POLÍTICAS PARA O STORAGE (BUCKET "musicas")
+-- ----------------------------------------------------------------------------
+
+-- Criar o bucket público "musicas" se não existir
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('musicas', 'musicas', true)
+ON CONFLICT (id) DO NOTHING;
+
+-- Permitir leitura pública de arquivos do bucket 'musicas'
+DROP POLICY IF EXISTS "Leitura pública de musicas" ON storage.objects;
+CREATE POLICY "Leitura pública de musicas" 
+ON storage.objects FOR SELECT 
+TO public 
+USING (bucket_id = 'musicas');
+
+-- Permitir uploads no bucket 'musicas' apenas para utilizadores autenticados
+DROP POLICY IF EXISTS "Upload de musicas apenas para autenticados" ON storage.objects;
+CREATE POLICY "Upload de musicas apenas para autenticados" 
+ON storage.objects FOR INSERT 
+TO authenticated 
+WITH CHECK (bucket_id = 'musicas');
+
+-- Permitir eliminação no bucket 'musicas' apenas para utilizadores autenticados
+DROP POLICY IF EXISTS "Eliminar musicas apenas para autenticados" ON storage.objects;
+CREATE POLICY "Eliminar musicas apenas para autenticados" 
+ON storage.objects FOR DELETE 
+TO authenticated 
+USING (bucket_id = 'musicas');
+
 

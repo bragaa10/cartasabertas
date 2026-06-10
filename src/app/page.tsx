@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase/client";
+import { formatDateLong, formatDateShort } from "@/lib/date";
 import Typewriter from "@/components/hero/Typewriter";
 import DaysCounter from "@/components/hero/DaysCounter";
 import PetalsCanvas from "@/components/hero/PetalsCanvas";
@@ -53,8 +54,8 @@ const mockCartas: Carta[] = [
     corpo: "Parecia um dia qualquer, até o momento em que teus olhos cruzaram com os meus. Naquele instante, o mundo à minha volta silenciou, e percebi que nada mais seria igual. Escrevo isto para que nunca te esqueças do impacto que tiveste em mim desde o primeiro segundo.",
     slug: "o-dia-em-que-te-conheci",
     foto_capa_url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&q=80&w=800",
-    created_at: new Date().toISOString(),
-    published_at: new Date().toISOString(),
+    created_at: "2026-06-10T12:00:00.000Z",
+    published_at: "2026-06-10T12:00:00.000Z",
   },
   {
     id: "mock-2",
@@ -62,8 +63,8 @@ const mockCartas: Carta[] = [
     corpo: "Prometo segurar a tua mão quando o mundo parecer caótico, celebrar cada uma das tuas vitórias como se fossem minhas, e amar-te um pouco mais a cada amanhecer. Este é apenas o início do nosso livro, e mal posso esperar pelas próximas páginas.",
     slug: "promessas-para-o-futuro",
     foto_capa_url: null,
-    created_at: new Date().toISOString(),
-    published_at: new Date().toISOString(),
+    created_at: "2026-06-10T12:00:00.000Z",
+    published_at: "2026-06-10T12:00:00.000Z",
   },
   {
     id: "mock-3",
@@ -71,8 +72,8 @@ const mockCartas: Carta[] = [
     corpo: "A forma como franzes o nariz quando te ris, o som da tua voz logo pela manhã, o carinho espontâneo no meio do dia... São estes pequenos detalhes invisíveis para o mundo que tornam a minha vida extraordinária ao teu lado.",
     slug: "as-pequenas-coisas-que-amo-em-ti",
     foto_capa_url: "https://images.unsplash.com/photo-1494972308805-463bc619b34e?auto=format&fit=crop&q=80&w=800",
-    created_at: new Date().toISOString(),
-    published_at: new Date().toISOString(),
+    created_at: "2026-06-10T12:00:00.000Z",
+    published_at: "2026-06-10T12:00:00.000Z",
   },
 ];
 
@@ -346,11 +347,7 @@ export default function Home() {
                           Esta carta foi guardada para o futuro e só poderá ser aberta em:
                         </p>
                         <p className="font-mono text-xs font-semibold text-brand-rose mt-3.5 bg-white/10 px-3 py-1 rounded-full border border-white/5">
-                          {new Date(carta.unlock_date!).toLocaleDateString("pt-PT", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                          })}
+                          {formatDateShort(carta.unlock_date)}
                         </p>
                       </div>
                     )}
@@ -381,16 +378,8 @@ export default function Home() {
                       <div>
                         <span className="text-[9px] uppercase font-bold tracking-wider text-brand-rose block mb-1">
                           {carta.published_at
-                            ? new Date(carta.published_at).toLocaleDateString("pt-PT", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                              })
-                            : new Date(carta.created_at).toLocaleDateString("pt-PT", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                              })}
+                            ? formatDateLong(carta.published_at)
+                            : formatDateLong(carta.created_at)}
                         </span>
                         <h3 className="font-serif text-lg font-bold text-brand-burgundy group-hover:text-brand-rose transition-colors duration-200 line-clamp-1">
                           {carta.titulo}
@@ -577,7 +566,7 @@ export default function Home() {
             Diário criado com carinho por <strong className="text-brand-burgundy font-semibold">{meuNome}</strong> para a <strong className="text-brand-burgundy font-semibold">{nomeDela}</strong>.
           </p>
           <p className="text-xs text-brand-burgundy/50">
-            &copy; {new Date().getFullYear()} Cartas para a Clara. Todos os direitos reservados.
+            &copy; 2026 Cartas para a Clara. Todos os direitos reservados.
           </p>
         </div>
       </footer>

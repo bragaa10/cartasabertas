@@ -56,8 +56,8 @@ export async function deleteImagem(storagePath: string): Promise<void> {
 }
 
 /**
- * Uploads a music/audio file to the Supabase Storage bucket 'imagens'.
- * Generates a unique path: `musicas/${uuidv4()}-${file.name}`
+ * Uploads a music/audio file to the Supabase Storage bucket 'musicas'.
+ * Generates a unique path: `${uuidv4()}-${file.name}`
  */
 export async function uploadMusica(
   file: File
@@ -66,10 +66,10 @@ export async function uploadMusica(
   const cleanName = file.name
     .replace(/\s+/g, "-")
     .replace(/[^a-zA-Z0-9.\-_]/g, "");
-  const path = `musicas/${uuidv4()}-${cleanName}`;
+  const path = `${uuidv4()}-${cleanName}`;
 
   const { error } = await supabase.storage
-    .from("imagens")
+    .from("musicas")
     .upload(path, file, {
       cacheControl: "3600",
       upsert: false,
@@ -80,7 +80,7 @@ export async function uploadMusica(
   }
 
   const { data: publicUrlData } = supabase.storage
-    .from("imagens")
+    .from("musicas")
     .getPublicUrl(path);
 
   return {
@@ -90,11 +90,11 @@ export async function uploadMusica(
 }
 
 /**
- * Deletes a music file from the Supabase Storage bucket 'imagens'.
+ * Deletes a music file from the Supabase Storage bucket 'musicas'.
  */
 export async function deleteMusica(storagePath: string): Promise<void> {
   const { error } = await supabase.storage
-    .from("imagens")
+    .from("musicas")
     .remove([storagePath]);
 
   if (error) {

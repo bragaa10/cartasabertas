@@ -64,19 +64,7 @@ const defaultMarcos: Marco[] = [
   },
 ];
 
-// ─── Helpers ───────────────────────────────────────────────────────────────────
-function formatDate(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString("pt-PT", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  } catch {
-    return iso;
-  }
-}
+import { formatDateLong } from "@/lib/date";
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 export default function Timeline({ marcos }: TimelineProps) {
@@ -160,7 +148,7 @@ export default function Timeline({ marcos }: TimelineProps) {
                         dateTime={marco.data}
                         className="block font-mono text-xs text-brand-rose/70 mb-1.5 tracking-wide"
                       >
-                        {formatDate(marco.data)}
+                        {formatDateLong(marco.data)}
                       </time>
 
                       {/* Title */}
