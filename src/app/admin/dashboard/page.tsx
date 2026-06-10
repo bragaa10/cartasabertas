@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
-import { deleteImagem } from "@/lib/supabase/storage";
+import { deleteImagem, uploadMusica, deleteMusica } from "@/lib/supabase/storage";
 import ImageUploader from "@/components/ui/ImageUploader";
-import { BookOpen, Image as ImageIcon, Sparkles, LogOut, Plus, Trash2, Edit, Loader2, ArrowRight } from "lucide-react";
+import { BookOpen, Image as ImageIcon, Sparkles, LogOut, Plus, Trash2, Edit, Loader2, ArrowRight, Music } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -29,13 +29,23 @@ interface Foto {
   ordem: number;
 }
 
-type TabType = "cartas" | "carousel" | "galeria";
+interface Musica {
+  id: string;
+  titulo: string;
+  url: string;
+  storage_path: string;
+  created_at: string;
+}
+
+type TabType = "cartas" | "carousel" | "galeria" | "musicas";
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabType>("cartas");
   const [cartas, setCartas] = useState<Carta[]>([]);
   const [fotos, setFotos] = useState<Foto[]>([]);
+  const [musicas, setMusicas] = useState<Musica[]>([]);
+  const [musicUploading, setMusicUploading] = useState(false);
   
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -62,6 +72,15 @@ export default function AdminDashboard() {
 
       if (fotosErr) throw fotosErr;
       setFotos(fotosData || []);
+
+      // Load Music
+      const { data: musicasData, error: musicasErr } = await supabase
+        .from("musicas")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (musicasErr) throw musicasErr;
+      setMusicas(musicasData || []);
     } catch (err) {
       toast.error((err as Error).message || "Erro ao carregar dados do painel.");
     } finally {
@@ -211,6 +230,88 @@ export default function AdminDashboard() {
     }
   };
 
+  // Music handlers
+  const handleMusicUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (
+      !file.type.startsWith("audio/") &&
+      !file.name.endsWith(".mp3") &&
+      !file.name.endsWith(".wav") &&
+      !file.name.endsWith(".m4a") &&
+      !file.name.endsWith(".ogg")
+    ) {
+      toast.error("Por favor, selecione um ficheiro de áudio válido (.mp3, .wav, .m4a, .ogg).");
+      return;
+    }
+
+    setMusicUploading(true);
+    try {
+      const uploadRes = await uploadMusica(file);
+      const titleWithoutExt = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+      
+      const { data, error } = await supabase
+        .from("musicas")
+        .insert([{
+          titulo: titleWithoutExt,
+          url: uploadRes.url,
+          storage_path: uploadRes.path
+        }])
+        .select();
+
+      if (error) throw error;
+
+      toast.success("Música carregada com sucesso! 🎵");
+      e.target.value = "";
+
+      if (data) {
+        setMusicas((prev) => [data[0], ...prev]);
+      }
+    } catch (err) {
+      toast.error((err as Error).message || "Erro ao fazer upload da música.");
+    } finally {
+      setMusicUploading(false);
+    }
+  };
+
+  const handleDeleteMusica = async (id: string, storagePath: string) => {
+    if (!confirm("Tem a certeza que deseja eliminar esta música para sempre?")) return;
+    setActionLoading(id);
+
+    try {
+      await deleteMusica(storagePath);
+      const { error } = await supabase.from("musicas").delete().eq("id", id);
+      if (error) throw error;
+
+      toast.success("Música eliminada com sucesso!");
+      setMusicas((prev) => prev.filter((m) => m.id !== id));
+    } catch (err) {
+      toast.error((err as Error).message || "Erro ao eliminar a música.");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleUpdateMusicaTitulo = async (id: string, titulo: string) => {
+    if (!titulo.trim()) return;
+    try {
+      const { error } = await supabase
+        .from("musicas")
+        .update({ titulo })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      setMusicas((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, titulo } : m))
+      );
+      toast.success("Título da música atualizado!");
+    } catch {
+      toast.error("Erro ao atualizar o título da música.");
+    }
+  };
+
   const carouselFotos = fotos.filter((f) => f.tipo === "carousel");
   const galeriaFotos = fotos.filter((f) => f.tipo === "galeria");
 
@@ -253,7 +354,7 @@ export default function AdminDashboard() {
               Olá, Herik!
             </h1>
             <p className="text-sm text-brand-burgundy/60 font-sans mt-0.5">
-              Gere as tuas cartas, as fotos do carousel da entrada e a galeria de recordações.
+              Gere as tuas cartas, as fotos do carousel da entrada, a galeria de recordações e a rádio de músicas.
             </p>
           </div>
 
@@ -273,6 +374,7 @@ export default function AdminDashboard() {
             { id: "cartas", label: "Cartas de Amor", icon: BookOpen },
             { id: "carousel", label: "Fotos Carousel Hero", icon: Sparkles },
             { id: "galeria", label: "Galeria de Recordações", icon: ImageIcon },
+            { id: "musicas", label: "Rádio de Músicas", icon: Music },
           ].map((tab) => {
             const TabIcon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -535,6 +637,101 @@ export default function AdminDashboard() {
                             )}
                             <span>Eliminar</span>
                           </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* 4. Tab Musicas */}
+            {activeTab === "musicas" && (
+              <div className="space-y-6">
+                {/* Upload Section */}
+                <div className="bg-white rounded-2xl border border-brand-rose/10 p-6 shadow-sm">
+                  <h3 className="font-serif text-lg font-bold text-brand-burgundy mb-2">
+                    Adicionar Nova Música
+                  </h3>
+                  <p className="text-xs text-brand-burgundy/60 mb-4">
+                    Carrega ficheiros de áudio (MP3, WAV, M4A, OGG) para tocarem aleatoriamente no site.
+                  </p>
+                  
+                  <div className="flex items-center gap-4">
+                    <label className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-brand-rose/30 bg-white hover:bg-brand-creme/20 text-brand-burgundy font-semibold text-sm cursor-pointer transition min-h-[44px]">
+                      {musicUploading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-brand-rose" />
+                          <span>A carregar...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-4 h-4 text-brand-rose" />
+                          <span>Escolher Ficheiro Áudio</span>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="audio/*,.mp3,.wav,.m4a,.ogg"
+                        onChange={handleMusicUpload}
+                        disabled={musicUploading}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* Music List */}
+                <div className="bg-white rounded-2xl border border-brand-rose/10 p-6 shadow-sm space-y-4">
+                  <h3 className="font-serif text-lg font-bold text-brand-burgundy">
+                    Músicas no Sistema ({musicas.length})
+                  </h3>
+
+                  {musicas.length === 0 ? (
+                    <p className="text-sm text-brand-burgundy/50 italic py-6 text-center">
+                      Nenhuma música carregada. Adiciona uma música acima para começar.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {musicas.map((musica) => (
+                        <div
+                          key={musica.id}
+                          className="flex flex-col sm:flex-row sm:items-center justify-between border border-brand-rose/15 rounded-xl p-4 bg-brand-creme/10 gap-4"
+                        >
+                          <div className="flex-1 space-y-1.5">
+                            <label className="text-[10px] uppercase font-bold text-brand-burgundy/60">
+                              Título da Música (Pressione Enter para guardar)
+                            </label>
+                            <input
+                              type="text"
+                              defaultValue={musica.titulo}
+                              onBlur={(e) => handleUpdateMusicaTitulo(musica.id, e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  handleUpdateMusicaTitulo(musica.id, (e.target as HTMLInputElement).value);
+                                  (e.target as HTMLInputElement).blur();
+                                }
+                              }}
+                              className="w-full text-sm font-semibold px-3 py-1.5 border border-brand-rose/20 rounded bg-white text-brand-burgundy focus:border-brand-rose focus:ring-1 focus:ring-brand-rose outline-none"
+                            />
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <audio src={musica.url} controls className="h-9 w-48 sm:w-56 accent-brand-rose" />
+
+                            <button
+                              disabled={actionLoading === musica.id}
+                              onClick={() => handleDeleteMusica(musica.id, musica.storage_path)}
+                              className="inline-flex items-center justify-center p-2.5 rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50 transition min-h-[40px] min-w-[40px]"
+                              title="Eliminar Música"
+                            >
+                              {actionLoading === musica.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-4.5 h-4.5" />
+                              )}
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>

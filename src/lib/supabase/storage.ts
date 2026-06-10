@@ -54,3 +54,51 @@ export async function deleteImagem(storagePath: string): Promise<void> {
     throw new Error(`Deletion failed: ${error.message}`);
   }
 }
+
+/**
+ * Uploads a music/audio file to the Supabase Storage bucket 'imagens'.
+ * Generates a unique path: `musicas/${uuidv4()}-${file.name}`
+ */
+export async function uploadMusica(
+  file: File
+): Promise<{ url: string; path: string }> {
+  // Normalize file name by replacing spaces and non-ascii characters
+  const cleanName = file.name
+    .replace(/\s+/g, "-")
+    .replace(/[^a-zA-Z0-9.\-_]/g, "");
+  const path = `musicas/${uuidv4()}-${cleanName}`;
+
+  const { error } = await supabase.storage
+    .from("imagens")
+    .upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+    });
+
+  if (error) {
+    throw new Error(`Music upload failed: ${error.message}`);
+  }
+
+  const { data: publicUrlData } = supabase.storage
+    .from("imagens")
+    .getPublicUrl(path);
+
+  return {
+    url: publicUrlData.publicUrl,
+    path: path,
+  };
+}
+
+/**
+ * Deletes a music file from the Supabase Storage bucket 'imagens'.
+ */
+export async function deleteMusica(storagePath: string): Promise<void> {
+  const { error } = await supabase.storage
+    .from("imagens")
+    .remove([storagePath]);
+
+  if (error) {
+    throw new Error(`Music deletion failed: ${error.message}`);
+  }
+}
+

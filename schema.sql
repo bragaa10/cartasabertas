@@ -170,9 +170,34 @@ VALUES
 ('Disse-te que te amava', 'Três palavras que mudaram tudo.', '2024-06-10', '💕', 4),
 ('A primeira viagem juntos', 'Descobrir o mundo contigo ao meu lado.', '2024-08-01', '✈️', 5);
 
--- Inserir datas especiais
 INSERT INTO public.datas_especiais (nome, data, emoji, recorrente)
 VALUES
 ('Aniversário de Namoro', '2024-06-10', '💍', true),
 ('Aniversário da Clara', '2025-01-15', '🎂', true),
 ('Dia dos Namorados', '2025-02-14', '💝', true);
+
+-- Tabela de músicas (rádio digital)
+CREATE TABLE IF NOT EXISTS public.musicas (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    titulo TEXT NOT NULL,
+    url TEXT NOT NULL,
+    storage_path TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Habilitar RLS para músicas
+ALTER TABLE public.musicas ENABLE ROW LEVEL SECURITY;
+
+-- Políticas para a tabela "musicas"
+DROP POLICY IF EXISTS "Leitura pública de músicas" ON public.musicas;
+CREATE POLICY "Leitura pública de músicas" 
+ON public.musicas FOR SELECT 
+USING (true);
+
+DROP POLICY IF EXISTS "Modificação de músicas apenas para autenticados" ON public.musicas;
+CREATE POLICY "Modificação de músicas apenas para autenticados" 
+ON public.musicas FOR ALL 
+TO authenticated 
+USING (true) 
+WITH CHECK (true);
+

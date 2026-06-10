@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Volume2, VolumeX } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
 
 interface MusicPlayerProps {
   src?: string;
@@ -13,10 +14,10 @@ export default function MusicPlayer({
   src = "/musica.mp3",
   title,
 }: MusicPlayerProps) {
-  const songTitle =
-    title ||
-    process.env.NEXT_PUBLIC_MUSICA_TITULO ||
-    "A Nossa Canção";
+  const [currentSrc, setCurrentSrc] = useState(src);
+  const [currentTitle, setCurrentTitle] = useState(
+    title || process.env.NEXT_PUBLIC_MUSICA_TITULO || "A Nossa Canção"
+  );
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const progressInterval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -29,15 +30,38 @@ export default function MusicPlayer({
   const [hasError, setHasError] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  // 1. Fetch songs from database and pick one at random
   useEffect(() => {
-    setMounted(true);
+    async function loadSongs() {
+      try {
+        const { data, error } = await supabase
+          .from("musicas")
+          .select("*");
+        
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          const randomIndex = Math.floor(Math.random() * data.length);
+          const chosen = data[randomIndex];
+          setCurrentSrc(chosen.url);
+          setCurrentTitle(chosen.titulo);
+        }
+      } catch (err) {
+        console.error("Erro ao carregar músicas do banco de dados, usando padrão local.", err);
+      } finally {
+        setMounted(true);
+      }
+    }
+    loadSongs();
   }, []);
 
-  // Initialize audio element
+  // 2. Initialize audio element and handle autoplay with click/scroll/touch fallback
   useEffect(() => {
-    const audio = new Audio(src);
+    if (!mounted) return;
+
+    const audio = new Audio(currentSrc);
     audio.volume = volume;
-    audio.preload = "metadata";
+    audio.preload = "auto";
     audioRef.current = audio;
 
     const handleError = () => {
@@ -53,14 +77,52 @@ export default function MusicPlayer({
     audio.addEventListener("error", handleError);
     audio.addEventListener("ended", handleEnded);
 
+    // Try to play immediately
+    let cleanupInteractionListeners: (() => void) | null = null;
+
+    const playAudio = async () => {
+      try {
+        await audio.play();
+        setIsPlaying(true);
+      } catch {
+        console.log("Autoplay blocked by browser. Listening for user interactions to start music.");
+        
+        const startPlayOnInteraction = async () => {
+          try {
+            await audio.play();
+            setIsPlaying(true);
+            if (cleanupInteractionListeners) cleanupInteractionListeners();
+          } catch (e) {
+            console.error("Failed to play audio on interaction:", e);
+          }
+        };
+
+        cleanupInteractionListeners = () => {
+          document.removeEventListener("click", startPlayOnInteraction);
+          document.removeEventListener("touchstart", startPlayOnInteraction);
+          document.removeEventListener("scroll", startPlayOnInteraction);
+          document.removeEventListener("keydown", startPlayOnInteraction);
+        };
+
+        document.addEventListener("click", startPlayOnInteraction);
+        document.addEventListener("touchstart", startPlayOnInteraction);
+        document.addEventListener("scroll", startPlayOnInteraction);
+        document.addEventListener("keydown", startPlayOnInteraction);
+      }
+    };
+
+    playAudio();
+
     return () => {
       audio.removeEventListener("error", handleError);
       audio.removeEventListener("ended", handleEnded);
       audio.pause();
       audio.src = "";
       if (progressInterval.current) clearInterval(progressInterval.current);
+      if (cleanupInteractionListeners) cleanupInteractionListeners();
     };
-  }, [src]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSrc, mounted]);
 
   // Progress tracking
   useEffect(() => {
@@ -146,7 +208,7 @@ export default function MusicPlayer({
 
             {/* Song Title */}
             <p className="font-serif text-sm text-brand-burgundy mb-3 truncate">
-              {songTitle}
+              {currentTitle}
             </p>
 
             {/* Progress Bar */}
