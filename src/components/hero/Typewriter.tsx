@@ -10,18 +10,21 @@ interface TypewriterProps {
 }
 
 export default function Typewriter({
-  phrases = ["Cartas para a Clara", "O Nosso Diário de Amor", "Cada Carta, um Pedaço de Nós"],
+  phrases,
   typingSpeed = 80,
   deletingSpeed = 40,
   delayBetween = 2500,
 }: TypewriterProps) {
+  const nomeDela = process.env.NEXT_PUBLIC_NOME_DELA || "Clara";
+  const defaultPhrases = [`Cartas para ${nomeDela}`, "O Nosso Diário de Amor", "Cada Carta, um Pedaço de Nós"];
+  const activePhrases = phrases || defaultPhrases;
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
-    const currentPhrase = phrases[currentPhraseIndex];
+    const currentPhrase = activePhrases[currentPhraseIndex];
 
     if (isDeleting) {
       // Deleting character
@@ -43,11 +46,11 @@ export default function Typewriter({
       }, delayBetween);
     } else if (isDeleting && displayedText === "") {
       setIsDeleting(false);
-      setCurrentPhraseIndex((prev) => (prev + 1) % phrases.length);
+      setCurrentPhraseIndex((prev) => (prev + 1) % activePhrases.length);
     }
 
     return () => clearTimeout(timer);
-  }, [displayedText, isDeleting, currentPhraseIndex, phrases, typingSpeed, deletingSpeed, delayBetween]);
+  }, [displayedText, isDeleting, currentPhraseIndex, activePhrases, typingSpeed, deletingSpeed, delayBetween]);
 
   return (
     <h1 className="font-serif text-3.5xl sm:text-5xl md:text-6xl font-extrabold text-brand-burgundy tracking-tight min-h-[3rem] sm:min-h-[4rem] flex justify-center md:justify-start items-center">

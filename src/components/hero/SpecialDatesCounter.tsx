@@ -35,6 +35,7 @@ export default function SpecialDatesCounter() {
     if (!mounted) return [];
 
     const now = new Date();
+    const nomeDela = process.env.NEXT_PUBLIC_NOME_DELA || "Clara";
 
     // Anniversary of relationship — next occurrence
     const aniversarioStr =
@@ -56,7 +57,7 @@ export default function SpecialDatesCounter() {
 
     const dates: SpecialDate[] = [
       { name: "Aniversário de namoro", date: aniversarioNext, emoji: "💍" },
-      { name: "Aniversário da Clara", date: claraNext, emoji: "🎂" },
+      { name: `Aniversário de ${nomeDela}`, date: claraNext, emoji: "🎂" },
       { name: "Natal", date: natalNext, emoji: "🎄" },
       { name: "Dia dos Namorados", date: namoradosNext, emoji: "💝" },
     ];

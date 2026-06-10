@@ -18,7 +18,7 @@ interface FloatingHeart {
   delay: number;
 }
 
-const DEFAULT_MESSAGE = `Esta é a minha carta secreta para ti, Clara.
+const getSecretMessage = (name: string) => `Esta é a minha carta secreta para ti, ${name}.
 
 Entre todas as pessoas do mundo, eu escolhi-te. E voltaria a escolher-te, em todas as vidas, em todos os universos.
 
@@ -29,9 +29,11 @@ Para sempre teu.`;
 const TRIGGER_WORD = "amo-te";
 
 export default function SecretLetter({
-  message = DEFAULT_MESSAGE,
+  message,
   onTripleClick,
 }: SecretLetterProps) {
+  const nomeDela = process.env.NEXT_PUBLIC_NOME_DELA || "Clara";
+  const letterMessage = message || getSecretMessage(nomeDela);
   const [isOpen, setIsOpen] = useState(false);
   const [letterRevealed, setLetterRevealed] = useState(false);
   const [hearts, setHearts] = useState<FloatingHeart[]>([]);
@@ -256,7 +258,7 @@ export default function SecretLetter({
 
                         {/* Letter content */}
                         <div className="pl-4 relative z-10">
-                          {message.split("\n").map((line, i) => (
+                          {letterMessage.split("\n").map((line, i) => (
                             <motion.p
                               key={i}
                               className={`font-serif text-sm sm:text-base leading-7 text-brand-burgundy/90 ${

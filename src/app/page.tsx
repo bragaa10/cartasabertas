@@ -10,8 +10,6 @@ import HeroCarousel from "@/components/hero/HeroCarousel";
 import TimeGreeting from "@/components/hero/TimeGreeting";
 import SpecialDatesCounter from "@/components/hero/SpecialDatesCounter";
 import DailyQuote from "@/components/ui/DailyQuote";
-import Timeline from "@/components/sections/Timeline";
-import Constellation from "@/components/sections/Constellation";
 import MusicPlayer from "@/components/ui/MusicPlayer";
 import SecretLetter from "@/components/ui/SecretLetter";
 import DarkModeToggle from "@/components/ui/DarkModeToggle";
@@ -19,15 +17,6 @@ import { BookOpen, Image as ImageIcon, Heart, Lock, X, ChevronRight, Eye } from 
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-
-interface Marco {
-  id: string;
-  titulo: string;
-  descricao: string;
-  data: string;
-  foto_url?: string | null;
-  emoji?: string;
-}
 
 interface Carta {
   id: string;
@@ -51,7 +40,6 @@ interface Foto {
 export default function Home() {
   const [cartas, setCartas] = useState<Carta[]>([]);
   const [fotos, setFotos] = useState<Foto[]>([]);
-  const [marcos, setMarcos] = useState<Marco[]>([]);
   const [loadingCartas, setLoadingCartas] = useState(true);
   const [loadingFotos, setLoadingFotos] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<Foto | null>(null);
@@ -93,19 +81,6 @@ export default function Home() {
         console.error("Error fetching gallery:", err);
       } finally {
         setLoadingFotos(false);
-      }
-
-      // Load Milestones (Marcos)
-      try {
-        const { data, error } = await supabase
-          .from("marcos")
-          .select("*")
-          .order("data", { ascending: true });
-
-        if (error) throw error;
-        setMarcos(data || []);
-      } catch (err) {
-        console.error("Error fetching milestones:", err);
       }
     }
 
@@ -398,18 +373,6 @@ export default function Home() {
           )}
         </div>
       </section>
-
-      {/* Timeline Section */}
-      <Timeline marcos={marcos} />
-
-      {/* Constellation Section */}
-      <Constellation
-        memorias={marcos.map((m) => ({
-          id: m.id,
-          titulo: m.titulo,
-          data: m.data,
-        }))}
-      />
 
       {/* Daily Quote Section */}
       <section className="py-12 bg-transparent relative z-10">

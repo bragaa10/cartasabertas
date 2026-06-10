@@ -9,31 +9,31 @@ interface Greeting {
   subtitle: string;
 }
 
-function getGreeting(hour: number): Greeting {
+function getGreeting(hour: number, name: string): Greeting {
   if (hour >= 6 && hour < 12) {
     return {
-      message: "Bom dia, Clara",
+      message: `Bom dia, ${name}`,
       emoji: "☀️",
       subtitle: "Que este dia te traga o sorriso que mereces.",
     };
   }
   if (hour >= 12 && hour < 18) {
     return {
-      message: "Boa tarde, Clara",
+      message: `Boa tarde, ${name}`,
       emoji: "🌸",
       subtitle: "Espero que o teu dia esteja a ser tão bonito como tu.",
     };
   }
   if (hour >= 18 && hour < 24) {
     return {
-      message: "Boa noite, Clara",
+      message: `Boa noite, ${name}`,
       emoji: "🌙",
       subtitle: "Lê estas palavras e sente o meu abraço à distância.",
     };
   }
   // 0-6
   return {
-    message: "Não consegues dormir, Clara?",
+    message: `Não consegues dormir, ${name}?`,
     emoji: "💫",
     subtitle: "Eu também penso em ti a estas horas.",
   };
@@ -45,7 +45,8 @@ export default function TimeGreeting() {
 
   useEffect(() => {
     const hour = new Date().getHours();
-    setGreeting(getGreeting(hour));
+    const nomeDela = process.env.NEXT_PUBLIC_NOME_DELA || "Clara";
+    setGreeting(getGreeting(hour, nomeDela));
     setMounted(true);
   }, []);
 

@@ -12,28 +12,6 @@ interface Foto {
   ordem: number;
 }
 
-// Fallback default pictures if the user hasn't uploaded any carousel photos yet
-const defaultFotos: Foto[] = [
-  {
-    id: "default-1",
-    url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&q=80&w=800",
-    legenda: "O início da nossa história...",
-    ordem: 0,
-  },
-  {
-    id: "default-2",
-    url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&q=80&w=800",
-    legenda: "Cada gargalhada ao teu lado é um tesouro.",
-    ordem: 1,
-  },
-  {
-    id: "default-3",
-    url: "https://images.unsplash.com/photo-1494972308805-463bc619b34e?auto=format&fit=crop&q=80&w=800",
-    legenda: "Pelas nossas próximas aventuras juntos ❤️",
-    ordem: 2,
-  },
-];
-
 export default function HeroCarousel() {
   const [fotos, setFotos] = useState<Foto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,19 +29,15 @@ export default function HeroCarousel() {
           .order("ordem", { ascending: true });
 
         if (error) throw error;
-
-        if (data && data.length > 0) {
-          setFotos(data);
-        } else {
-          setFotos(defaultFotos);
-        }
+        setFotos(data || []);
       } catch (err) {
         console.error("Failed to load carousel photos:", err);
-        setFotos(defaultFotos);
       } finally {
-        setLoading(false);
+        loadFotosEnd();
       }
     }
+
+    const loadFotosEnd = () => setLoading(false);
 
     loadFotos();
   }, []);
@@ -109,6 +83,26 @@ export default function HeroCarousel() {
     return (
       <div className="w-[300px] h-[380px] bg-white rounded-xl shadow-lg border border-brand-rose/10 flex items-center justify-center mx-auto">
         <Loader2 className="w-8 h-8 text-brand-rose animate-spin" />
+      </div>
+    );
+  }
+
+  if (fotos.length === 0) {
+    return (
+      <div className="relative w-full max-w-[320px] sm:max-w-[380px] mx-auto select-none">
+        <div className="bg-white p-3 sm:p-4 pb-8 sm:pb-12 rounded-lg shadow-xl border border-brand-rose/10 flex flex-col h-[390px] sm:h-[450px]">
+          <div className="relative flex-1 bg-brand-creme rounded overflow-hidden border border-brand-rose/5 flex flex-col items-center justify-center text-center p-6">
+            <span className="text-4xl mb-3 animate-pulse">📸</span>
+            <p className="text-sm font-sans text-brand-burgundy/60 leading-relaxed">
+              Carregue fotos para o carrossel no Painel de Administração.
+            </p>
+          </div>
+          <div className="pt-4 text-center min-h-[2.5rem] flex items-center justify-center">
+            <p className="font-serif italic text-sm sm:text-base text-brand-burgundy/40">
+              Nossa Galeria Vazia
+            </p>
+          </div>
+        </div>
       </div>
     );
   }
